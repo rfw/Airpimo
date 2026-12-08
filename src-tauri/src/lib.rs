@@ -1,3 +1,4 @@
+mod autostart;
 mod diagnostic;
 mod power_inhibit;
 mod receiver;

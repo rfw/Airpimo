@@ -31,6 +31,7 @@ dependencies = [
  "tauri-runtime",
  "tauri-runtime-wry",
  "tauri-utils",
+ "winreg",
 ]
 
 [[package]]

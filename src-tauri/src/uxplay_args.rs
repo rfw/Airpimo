@@ -77,7 +77,9 @@ pub fn effective(name: &str, fps: u16, user: &str) -> Result<Vec<String>, String
     let custom = parse(user)?;
     let mut args = Vec::new();
     push_default(&mut args, &custom, "-d", Some("1"));
-    push_default(&mut args, &custom, "-vol", Some("0.5"));
+    // UxPlay reports this initial client volume to the phone (1.0 = 0 dB/full).
+    // Keep it aligned with the initial unattenuated audio renderer.
+    push_default(&mut args, &custom, "-vol", Some("1.0"));
     #[cfg(any(windows, target_os = "macos"))]
     push_default(&mut args, &custom, "-avdec", None);
 
@@ -128,6 +130,12 @@ mod tests {
         assert!(parse(&"x".repeat(2049)).is_err());
         assert!(parse(&"-x ".repeat(65)).is_err());
         assert!(parse("-foo \"\"").is_err());
+    }
+    #[test]
+    fn default_client_volume_is_full() {
+        let args = effective("Room", 60, "").unwrap();
+        assert_eq!(args.iter().filter(|arg| arg.as_str() == "-vol").count(), 1);
+        assert_eq!(args.windows(2).find(|pair| pair[0] == "-vol").unwrap()[1], "1.0");
     }
     #[test]
     fn explicit_settings_override_custom_but_custom_overrides_defaults() {

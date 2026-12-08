@@ -9,6 +9,8 @@ pub enum Theme { System, Light, Dark }
 pub struct Settings {
     pub device_name: String,
     pub auto_start: bool,
+    #[serde(default)]
+    pub launch_at_login: bool,
     #[serde(default = "default_stay_in_tray")]
     pub stay_in_tray: bool,
     pub theme: Theme,
@@ -24,7 +26,7 @@ pub fn validate_fps(value: u16) -> Result<(), String> {
 }
 impl Default for Settings {
     fn default() -> Self {
-        Self { device_name: "AirPlay".to_string(), auto_start: true, stay_in_tray: true, theme: Theme::System, fps: default_fps(), uxplay_args: String::new() }
+        Self { device_name: "AirPlay".to_string(), auto_start: true, launch_at_login: false, stay_in_tray: true, theme: Theme::System, fps: default_fps(), uxplay_args: String::new() }
     }
 }
 pub fn validate_name(value: &str) -> Result<(), String> {
@@ -72,7 +74,7 @@ mod tests {
     }
     #[test] fn settings_roundtrip() {
         let path = std::env::temp_dir().join(format!("uxplay-setting-{}-test.json", std::process::id()));
-        let data = Settings {device_name:"Office-AirPlay".into(),auto_start:false,stay_in_tray:true,theme:Theme::Dark,fps:120,uxplay_args:"-vol 0.75".into()};
+        let data = Settings {device_name:"Office-AirPlay".into(),auto_start:false,launch_at_login:true,stay_in_tray:true,theme:Theme::Dark,fps:120,uxplay_args:"-vol 0.75".into()};
         save(&path,&data).unwrap();
         let (loaded,valid) = load(&path); assert!(valid); assert_eq!(loaded, data);
         let _=fs::remove_file(path);
@@ -83,6 +85,8 @@ mod tests {
         assert_eq!(settings.device_name, "Livingroom");
         assert_eq!(settings.theme, Theme::Dark);
         assert!(!settings.auto_start);
+        assert!(!settings.launch_at_login);
+        assert!(!Settings::default().launch_at_login);
         assert!(settings.stay_in_tray);
         assert_eq!(settings.fps, 60);
         assert_eq!(settings.uxplay_args, "");

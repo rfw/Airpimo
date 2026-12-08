@@ -78,10 +78,10 @@ test('macOS app keeps verified software decoder and release ignores debug overri
  assert.match(fs,/GST_PLUGIN_SYSTEM_PATH_1_0/);
 });
 
-test('FPS and 50% initial volume flow into UxPlay; Windows has software decoder with default timestamp sync',()=>{
+test('FPS and 100% initial volume flow into UxPlay; Windows has software decoder with default timestamp sync',()=>{
  const fs=readFileSync(new URL('../src-tauri/src/receiver.rs',import.meta.url),'utf8');
  const args = readFileSync(new URL('../src-tauri/src/uxplay_args.rs',import.meta.url),'utf8');
-  assert.match(args,/push_default\(&mut args, &custom, "-vol", Some\("0\.5"\)\)/);
+  assert.match(args,/push_default\(&mut args, &custom, "-vol", Some\("1\.0"\)\)/);
   assert.match(args,/"-fps"\.into\(\), fps\.to_string\(\)/);
  assert.match(args,/cfg\(any\(windows, target_os = "macos"\)\)/);
  assert.doesNotMatch(fs,/#\[cfg\(windows\)\]\s*command\.args\(\["-vsync", "no"\]\)/);

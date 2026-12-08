@@ -128,9 +128,17 @@ impl Inner {
 pub struct Controller { inner: Mutex<Inner>, settings_path: PathBuf }
 impl Controller {
     pub fn new(settings_path: PathBuf) -> Arc<Self> {
-        let (settings, valid) = settings::load(&settings_path);
+        let (mut settings, valid) = settings::load(&settings_path);
         let mut logs = VecDeque::new();
         if !valid { logs.push_back(format!("{} | invalid_settings_reset", unix_now())); }
+        // Reflect the actual login registration after uninstall or external removal.
+        match crate::autostart::is_enabled() {
+            Ok(enabled) => settings.launch_at_login = enabled,
+            Err(err) => {
+                logs.push_back(format!("{} | autostart_read_failed", unix_now()));
+                eprintln!("Airpimo could not read login registration: {err}");
+            }
+        }
         Arc::new(Self { inner: Mutex::new(Inner {
             settings, stage:"stopped", detail:"接收服务已停止".into(), issue:None, child:None,
             #[cfg(windows)] receiver_job:None,
@@ -170,7 +178,24 @@ impl Controller {
         // Disk write and state mutation share the same lock; concurrent IPC writes cannot race
         // against the same temporary filename or desynchronize saved/current settings.
         { let mut inner = self.inner.lock().unwrap();
-          settings::save(&self.settings_path, &next)?;
+          // Only explicit changes to this preference touch the OS registration.
+          let previous = if inner.settings.launch_at_login != next.launch_at_login {
+              Some(crate::autostart::change(next.launch_at_login)
+                  .map_err(|err| format!("保存开机启动设置失败：{err}"))?)
+          } else { None };
+          if let Err(err) = settings::save(&self.settings_path, &next) {
+              if let Some(previous) = previous {
+                  if let Err(rollback) = previous.restore() {
+                      // Do not claim the old state if the system rollback also failed.
+                      if let Ok(enabled) = crate::autostart::is_enabled() {
+                          inner.settings.launch_at_login = enabled;
+                      }
+                      inner.log("autostart_rollback_failed");
+                      return Err(format!("保存开机启动设置失败：{err}; rollback: {rollback}"));
+                  }
+              }
+              return Err(err);
+          }
           inner.settings = next; inner.log("settings_saved"); }
         self.publish(app);
         Ok(self.snapshot())

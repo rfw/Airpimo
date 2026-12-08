@@ -32,7 +32,7 @@ test('receiver passes effective argv to spawn directly, without shell',()=>{
   assert.match(rust,/command\.args\(&effective_args\)\.stdin\(Stdio::null\(\)\)/);
   assert.doesNotMatch(rust,/\.shell\(|cmd\.exe|powershell\.exe/);
   for (const key of ['"-n"','"-fps"','"-vc"']) assert.match(argv,new RegExp(key));
-  assert.match(argv,/push_default\(&mut args, &custom, "-vol", Some\("0\.5"\)\)/);
+  assert.match(argv,/push_default\(&mut args, &custom, "-vol", Some\("1\.0"\)\)/);
   assert.doesNotMatch(argv,/videobalance|brightness/);
   assert.match(argv,/quote\.is_some\(\)/);
 });

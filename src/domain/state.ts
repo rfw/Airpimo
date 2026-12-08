@@ -1,7 +1,7 @@
 export type Stage = 'stopped' | 'starting' | 'waiting' | 'connecting' | 'connected' | 'error';
 export type ThemeChoice = 'system' | 'light' | 'dark';
 export type Issue = 'missing_binary' | 'missing_runtime' | 'port_in_use' | 'mdns' | 'audio' | 'video' | 'crash' | 'unknown' | null;
-export interface Settings { device_name: string; auto_start: boolean; stay_in_tray: boolean; theme: ThemeChoice; fps: number; uxplay_args: string; }
+export interface Settings { device_name: string; auto_start: boolean; launch_at_login: boolean; stay_in_tray: boolean; theme: ThemeChoice; fps: number; uxplay_args: string; }
 export interface Snapshot {
   stage: Stage;
   detail: string;
@@ -18,7 +18,7 @@ export interface Snapshot {
   restart_attempts: number;
   settings: Settings;
 }
-export const defaultSettings: Settings = {device_name: 'AirPlay', auto_start:true, stay_in_tray:true, theme:'system', fps:60, uxplay_args:''};
+export const defaultSettings: Settings = {device_name: 'AirPlay', auto_start:true, launch_at_login:false, stay_in_tray:true, theme:'system', fps:60, uxplay_args:''};
 export const defaultSnapshot: Snapshot = {stage:'stopped', detail:'接收服务尚未启动', issue:null, device_name:'Airpimo', applied_device_name:null, applied_fps:null, applied_uxplay_args:null, process_running:false, discovery_verified:false, audio_verified:false, connected_since:null, restart_attempts:0, settings:defaultSettings};
 export const stageTitle: Record<Stage, string> = {
   stopped:'接收已停止', starting:'正在启动', waiting:'等待连接', connecting:'正在连接', connected:'已连接', error:'接收出现问题'

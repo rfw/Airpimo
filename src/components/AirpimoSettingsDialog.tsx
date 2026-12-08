@@ -217,6 +217,19 @@ export function AirpimoSettingsDialog({
 
               <div className="flex items-center justify-between border-b border-border px-px py-2 [&_strong]:block [&_strong]:text-xs [&_strong]:font-semibold [&_small]:mt-1 [&_small]:block [&_small]:text-[10px] [&_small]:text-muted-foreground">
                 <div>
+                  <strong>{t('开机启动')}</strong>
+                  <small>{t('登录系统后自动启动 Airpimo')}</small>
+                </div>
+                <Switch
+                    aria-label={t("开机启动")}
+                    checked={draft.launch_at_login}
+                    disabled={actionBusy}
+                    onCheckedChange={(value) => setDraft((x) => ({ ...x, launch_at_login: value }))}
+                />
+              </div>
+
+              <div className="flex items-center justify-between border-b border-border px-px py-2 [&_strong]:block [&_strong]:text-xs [&_strong]:font-semibold [&_small]:mt-1 [&_small]:block [&_small]:text-[10px] [&_small]:text-muted-foreground">
+                <div>
                   <strong>{t('启动时开启接收')}</strong>
                   <small>{t('启动软件时自动开启接收服务')}</small>
                 </div>
